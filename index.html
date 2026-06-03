@@ -1,0 +1,2861 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>criativo.bar - IA para bares e restaurantes</title>
+  <style>
+    :root {
+      --ink: #211915;
+      --muted: #725f55;
+      --line: #e8ded7;
+      --paper: #fffaf5;
+      --soft: #f6eee7;
+      --brand: #e33d25;
+      --brand-dark: #a92718;
+      --gold: #f2b84b;
+      --green: #15815f;
+      --blue: #356ec9;
+      --white: #ffffff;
+      --shadow: 0 18px 45px rgba(64, 38, 24, .14);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #211915;
+      color: #fff8ef;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 4px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--brand);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(227, 61, 37, .28);
+      flex: 0 0 auto;
+    }
+
+    .mark svg { width: 22px; height: 22px; }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: #d8c6b6;
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav button {
+      min-height: 42px;
+      width: 100%;
+      border-radius: 8px;
+      color: #f9efe7;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 12px;
+      text-align: left;
+    }
+
+    .nav button svg, .icon-btn svg, .primary svg, .ghost svg, .mini svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+      flex: 0 0 auto;
+    }
+
+    .nav button.active {
+      background: rgba(255,255,255,.12);
+    }
+
+    .nav button, .primary, .ghost, .mini, .icon-btn, .choice, .filter, .campaign, .stat, .art-card, .mockup, .smart-card, .upgrade-btn {
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease;
+    }
+
+    .nav button:hover, .ghost:hover, .icon-btn:hover, .choice:hover, .filter:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(227,61,37,.34), 0 0 0 4px rgba(242,184,75,.12);
+    }
+
+    .sidebar-panel {
+      margin-top: auto;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 0 34px rgba(242,184,75,.08);
+    }
+
+    .trial-card {
+      background: linear-gradient(160deg, rgba(242,184,75,.22), rgba(227,61,37,.14));
+      border: 1px solid rgba(242,184,75,.32);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .trial-card strong {
+      display: block;
+      font-size: 13px;
+      color: #fff4df;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .trial-card p {
+      margin: 0;
+      color: #e8d8c7;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .plan-price {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin: 6px 0 10px;
+    }
+
+    .plan-price b {
+      font-size: 28px;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .plan-list {
+      display: grid;
+      gap: 7px;
+      margin: 10px 0 14px;
+      padding: 0;
+      list-style: none;
+      color: #f3e4d6;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .upgrade-btn {
+      width: 100%;
+      min-height: 36px;
+      border-radius: 8px;
+      background: var(--gold);
+      color: #211915;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(242,184,75,.22);
+    }
+
+    .upgrade-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(242,184,75,.34), 0 0 0 4px rgba(242,184,75,.12);
+    }
+
+    .trial-actions {
+      margin-top: 12px;
+    }
+
+    .trial-btn {
+      width: 100%;
+      min-height: 36px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .daily-price {
+      width: max-content;
+      max-width: 100%;
+      color: #211915;
+      background: #f5d28a;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 900;
+      margin: -3px 0 10px;
+      box-shadow: 0 0 24px rgba(242,184,75,.22);
+    }
+
+    .popular-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      max-width: 100%;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: rgba(242,184,75,.18);
+      color: #ffe0a0;
+      border: 1px solid rgba(242,184,75,.28);
+      font-size: 11px;
+      font-weight: 1000;
+      margin-bottom: 9px;
+    }
+
+    .sidebar-panel strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 62%;
+      background: var(--gold);
+    }
+
+    .sidebar-panel p {
+      margin: 0;
+      color: #dfcbbb;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 30px;
+      background: rgba(255,250,245,.92);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      backdrop-filter: blur(14px);
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      min-height: 42px;
+      width: min(420px, 100%);
+    }
+
+    .search svg { width: 18px; height: 18px; color: var(--muted); }
+
+    .search input {
+      border: 0;
+      outline: 0;
+      width: 100%;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .primary, .ghost, .mini, .icon-btn {
+      border-radius: 8px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+
+    .primary {
+      background: var(--brand);
+      color: white;
+      padding: 0 15px;
+      box-shadow: 0 9px 18px rgba(227,61,37,.24);
+    }
+
+    .ghost {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 0 13px;
+    }
+
+    .mini {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 13px;
+      background: #211915;
+      color: white;
+    }
+
+    .icon-btn {
+      width: 40px;
+      padding: 0;
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .page {
+      padding: 28px 30px 36px;
+      display: none;
+    }
+
+    .page.active { display: block; }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .eyebrow svg { width: 16px; height: 16px; }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.02;
+      letter-spacing: 0;
+      max-width: 760px;
+    }
+
+    .page-head p {
+      max-width: 620px;
+      margin: 11px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .outcome-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: -4px 0 20px;
+    }
+
+    .outcome-item {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .05);
+    }
+
+    .outcome-item span {
+      color: var(--green);
+      margin-right: 6px;
+    }
+
+    .expert-mode {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .06), inset 0 1px 0 rgba(255,255,255,.76);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .expert-mode:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 32%, rgba(242,184,75,.2), transparent 28%);
+      pointer-events: none;
+    }
+
+    .expert-mode > * { position: relative; }
+
+    .expert-mode strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .expert-mode span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .expert-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      border-radius: 999px;
+      padding: 0 10px;
+      background: #fff3d6;
+      color: #80510d;
+      font-weight: 1000;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .social-proof {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .proof-item {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .05);
+    }
+
+    .proof-item strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .proof-item span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .06);
+      animation: liftIn .42s ease both;
+    }
+
+    .stat:hover, .campaign:hover, .art-card:hover, .mockup:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 38px rgba(57, 35, 22, .12);
+    }
+
+    .stat:nth-child(2) { animation-delay: .05s; }
+    .stat:nth-child(3) { animation-delay: .1s; }
+    .stat:nth-child(4) { animation-delay: .15s; }
+
+    @keyframes liftIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat strong {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .stat small {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .value-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .smart-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .smart-card:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 20%, rgba(242,184,75,.18), transparent 30%);
+      pointer-events: none;
+    }
+
+    .smart-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 38px rgba(57, 35, 22, .12);
+    }
+
+    .smart-card > * {
+      position: relative;
+    }
+
+    .smart-card h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .trial-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 18px;
+      padding: 16px;
+      background: linear-gradient(160deg, #fff, #fff8ef);
+      border: 1px solid rgba(242,184,75,.34);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(57,35,22,.07), 0 0 30px rgba(242,184,75,.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .trial-cta:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 86% 18%, rgba(242,184,75,.18), transparent 30%);
+      pointer-events: none;
+    }
+
+    .trial-cta > * {
+      position: relative;
+    }
+
+    .trial-cta strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .trial-cta span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.35;
+    }
+
+    .conversion-row .trial-cta {
+      margin: 14px 0 0;
+    }
+
+    .conversion-row {
+      margin-top: 18px;
+    }
+
+    .conversion-row .section-title {
+      margin-bottom: 12px;
+    }
+
+    .testimonial-grid,
+    .value-compare {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .quote-card,
+    .compare-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .06);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-card:before,
+    .compare-card:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 12%, rgba(242,184,75,.12), transparent 28%);
+      pointer-events: none;
+    }
+
+    .quote-card:hover,
+    .compare-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(227,61,37,.2);
+      box-shadow: 0 18px 38px rgba(57, 35, 22, .12);
+    }
+
+    .quote-card > *,
+    .compare-card > * {
+      position: relative;
+    }
+
+    .quote-card p {
+      margin: 0 0 14px;
+      color: var(--ink);
+      font-weight: 850;
+      line-height: 1.45;
+    }
+
+    .quote-card strong,
+    .compare-card strong {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .compare-card {
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-price {
+      color: var(--brand-dark);
+      font-size: 24px;
+      font-weight: 1000;
+      line-height: 1.05;
+    }
+
+    .compare-card.featured {
+      border-color: rgba(242,184,75,.58);
+      box-shadow: 0 12px 34px rgba(242,184,75,.15), 0 8px 24px rgba(57, 35, 22, .06);
+    }
+
+    .compare-card span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.35;
+    }
+
+    .recommendation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .ai-day {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: #80510d;
+      background: #fff3d6;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .recommendation-copy p {
+      margin: 6px 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .recommendation-copy strong {
+      color: var(--ink);
+    }
+
+    .economy-number {
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 1000;
+      margin: 6px 0 8px;
+    }
+
+    .economy-money {
+      color: var(--brand-dark);
+      font-weight: 1000;
+      font-size: 22px;
+    }
+
+    .economy-card {
+      background: linear-gradient(160deg, #fff, #fff8ef);
+      border-color: #f0d9bd;
+    }
+
+    .economy-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .economy-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: 0 10px 22px rgba(242,184,75,.24);
+    }
+
+    .economy-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .economy-card h3 {
+      margin-bottom: 4px;
+    }
+
+    .economy-intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .economy-benefits {
+      display: grid;
+      gap: 7px;
+      margin: 14px 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .economy-benefits span {
+      color: var(--green);
+      margin-right: 7px;
+    }
+
+    .economy-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .economy-number strong {
+      display: block;
+      font-size: 48px;
+      color: var(--ink);
+      line-height: .9;
+    }
+
+    .economy-money strong {
+      display: block;
+      font-size: 34px;
+      color: var(--brand-dark);
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(242,184,75,.2);
+    }
+
+    .economy-extra {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(114,95,85,.14);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section {
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .creative-row {
+      display: grid;
+      gap: 12px;
+    }
+
+    .campaign {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thumb:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(0,0,0,.02), rgba(0,0,0,.2));
+    }
+
+    .thumb.beer { background-image: url("https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.food { background-image: url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.music { background-image: url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.feijoada { background-image: url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.drink { background-image: url("https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.porcao { background-image: url("https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.chopp { background-image: url("https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=280&q=80"); }
+    .thumb.coffee { background-image: url("https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=280&q=80"); }
+
+    .campaign h4 {
+      margin: 0 0 5px;
+      font-size: 15px;
+    }
+
+    .campaign p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fff3d6;
+      color: #80510d;
+      white-space: nowrap;
+    }
+
+    .preview-stage {
+      min-height: 474px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      background: #111;
+      box-shadow: var(--shadow), 0 0 46px rgba(242,184,75,.18);
+      color: white;
+    }
+
+    .preview-stage:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 24% 76%, rgba(242,184,75,.24), transparent 34%),
+        linear-gradient(90deg, rgba(0,0,0,.86), rgba(0,0,0,.2)),
+        url("https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=1200&q=86");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .sponsored {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: rgba(255,255,255,.9);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    }
+
+    .poster-content {
+      position: relative;
+      min-height: 474px;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      max-width: 440px;
+    }
+
+    .poster-content .tag {
+      width: max-content;
+      max-width: 100%;
+      background: var(--gold);
+      color: #211915;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .poster-content h3 {
+      margin: 0;
+      font-size: 56px;
+      line-height: .95;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .poster-content p {
+      margin: 14px 0 18px;
+      line-height: 1.45;
+      color: #fff1df;
+      font-size: 15px;
+    }
+
+    .price {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 900;
+    }
+
+    .price span {
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .price strong {
+      font-size: 68px;
+      line-height: 1;
+      color: white;
+      text-shadow: 0 0 30px rgba(242,184,75,.36);
+    }
+
+    .builder {
+      display: grid;
+      grid-template-columns: minmax(330px, 420px) minmax(0, 1fr) minmax(250px, 300px);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-panel, .result-panel, .ai-panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .06);
+    }
+
+    .form-panel {
+      padding: 18px;
+      display: grid;
+      gap: 15px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdfb;
+      min-height: 42px;
+      padding: 10px 12px;
+      color: var(--ink);
+      outline: 0;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .format-grid, .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .choice {
+      min-height: 52px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fffdfb;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 10px;
+      text-align: left;
+    }
+
+    .choice.active {
+      border-color: var(--brand);
+      box-shadow: inset 0 0 0 1px var(--brand);
+      background: #fff4ef;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    .swatch.root { background: #e33d25; }
+    .swatch.neon { background: #27d4a5; }
+    .swatch.premium { background: #111111; }
+    .swatch.executive { background: #356ec9; }
+
+    .result-panel {
+      padding: 18px;
+    }
+
+    .ai-panel {
+      padding: 16px;
+      position: sticky;
+      top: 92px;
+    }
+
+    .ai-panel h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .ai-list {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .ai-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .ai-item b {
+      color: var(--ink);
+    }
+
+    .ai-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: #e8f6ef;
+      color: var(--green);
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .ai-copy {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .ai-copy strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .publish-feedback {
+      display: none;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 900;
+      margin-left: auto;
+    }
+
+    .publish-feedback.active {
+      display: inline-flex;
+    }
+
+    .generation {
+      display: none;
+      border: 1px solid var(--line);
+      background: #fff8f1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .generation.active { display: block; }
+
+    .progress {
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #eaded4;
+      margin: 9px 0;
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--gold));
+      transition: width .45s ease;
+    }
+
+    .generation p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .ai-signal {
+      display: none;
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .generation.active .ai-signal {
+      display: block;
+    }
+
+    .skeleton-row {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .skeleton-row.active { display: grid; }
+
+    .skeleton {
+      min-height: 320px;
+      border-radius: 8px;
+      border: 1px solid rgba(232,222,215,.8);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(100deg, #f3e9df 20%, #fff8f1 38%, #f3e9df 56%);
+      background-size: 220% 100%;
+      animation: shimmer 1s linear infinite;
+    }
+
+    .skeleton:before,
+    .skeleton:after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.62);
+    }
+
+    .skeleton:before {
+      height: 18px;
+      bottom: 82px;
+    }
+
+    .skeleton:after {
+      height: 46px;
+      bottom: 24px;
+    }
+
+    .result-ai-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 38px;
+      border-radius: 8px;
+      padding: 0 12px;
+      margin-bottom: 14px;
+      background: #fff8ef;
+      border: 1px solid #f2dcc3;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+
+    @keyframes shimmer {
+      to { background-position-x: -220%; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(33,25,21,.54);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: min(440px, 100%);
+      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      box-shadow: 0 26px 70px rgba(33,25,21,.32);
+      padding: 22px;
+      transform: translateY(8px) scale(.98);
+      animation: modalIn .18s ease forwards;
+    }
+
+    @keyframes modalIn {
+      to { transform: translateY(0) scale(1); }
+    }
+
+    .modal h3 {
+      margin: 0 0 13px;
+      font-size: 24px;
+    }
+
+    .modal-list {
+      display: grid;
+      gap: 9px;
+      padding: 0;
+      margin: 0 0 18px;
+      list-style: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .onboarding-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(33,25,21,.62);
+      backdrop-filter: blur(12px);
+    }
+
+    .onboarding-backdrop.active { display: flex; }
+
+    .onboarding-card {
+      width: min(520px, 100%);
+      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      box-shadow: 0 28px 80px rgba(33,25,21,.36);
+      padding: 24px;
+      animation: modalIn .18s ease forwards;
+    }
+
+    .onboarding-step { display: none; }
+    .onboarding-step.active { display: block; }
+
+    .onboarding-card h3 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.05;
+    }
+
+    .onboarding-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .radio-grid {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .radio-choice {
+      min-height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fffdfb;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .radio-choice:hover {
+      transform: translateY(-1px);
+      border-color: rgba(227,61,37,.34);
+      box-shadow: 0 8px 18px rgba(57,35,22,.08);
+    }
+
+    .radio-choice input {
+      min-height: auto;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand);
+    }
+
+    .onboarding-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .result-tools {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      display: flex;
+      padding: 4px;
+      background: var(--soft);
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .segmented button.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 2px 10px rgba(33,25,21,.08);
+    }
+
+    .mockups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mockup {
+      aspect-ratio: 4 / 5;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      min-height: 320px;
+      background: #111;
+      color: white;
+      border: 1px solid rgba(0,0,0,.08);
+    }
+
+    .mockup:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.18) contrast(1.06);
+    }
+
+    .mockup.a:before { background-image: radial-gradient(circle at 45% 70%, rgba(242,184,75,.22), transparent 35%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.74)), url("https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=600&q=86"); }
+    .mockup.b:before { background-image: radial-gradient(circle at 40% 72%, rgba(242,184,75,.22), transparent 34%), linear-gradient(rgba(227,61,37,.18), rgba(0,0,0,.78)), url("https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=600&q=86"); }
+    .mockup.c:before { background-image: radial-gradient(circle at 45% 70%, rgba(242,184,75,.2), transparent 35%), linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.76)), url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=600&q=86"); }
+
+    .mockup-inner {
+      position: absolute;
+      inset: 0;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mockup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-pill {
+      background: rgba(255,255,255,.88);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .spark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .spark svg { width: 18px; height: 18px; }
+
+    .mockup h4 {
+      margin: 0;
+      font-size: 34px;
+      line-height: .95;
+      text-transform: uppercase;
+      text-shadow: 0 3px 12px rgba(0,0,0,.35);
+    }
+
+    .mockup p {
+      margin: 9px 0 13px;
+      font-size: 13px;
+      line-height: 1.35;
+      color: #fff3e5;
+    }
+
+    .promo-stamp {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      max-width: 100%;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 0 10px;
+      background: var(--gold);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 1000;
+      text-transform: uppercase;
+      box-shadow: 0 0 26px rgba(242,184,75,.45);
+    }
+
+    .mockup-price {
+      display: block;
+      margin: 8px 0 5px;
+      color: var(--gold);
+      font-size: 36px;
+      font-weight: 1000;
+      line-height: .9;
+      text-shadow: 0 0 28px rgba(242,184,75,.38);
+    }
+
+    .mockup-urgency {
+      display: block;
+      color: white;
+      font-size: 13px;
+      font-weight: 1000;
+      text-transform: uppercase;
+    }
+
+    .gallery-filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 17px;
+    }
+
+    .filter {
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--muted);
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 0 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .filter.active {
+      color: white;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .art-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(57, 35, 22, .06);
+    }
+
+    .art-visual {
+      aspect-ratio: 1 / 1;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      color: white;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: filter .2s ease, transform .2s ease;
+    }
+
+    .art-visual.story {
+      aspect-ratio: 9 / 16;
+      justify-content: space-between;
+      padding: 18px;
+    }
+
+    .art-visual.story h4 {
+      font-size: 34px;
+    }
+
+    .art-visual.story .art-price {
+      font-size: 46px;
+      margin-top: 10px;
+    }
+
+    .art-visual.story p {
+      font-weight: 1000;
+      text-transform: uppercase;
+      color: white;
+    }
+
+    .art-visual.post {
+      aspect-ratio: 1 / 1;
+      padding: 20px;
+    }
+
+    .art-visual.post:before {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(242,184,75,.18), transparent 28%),
+        linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.82));
+    }
+
+    .art-visual.event {
+      aspect-ratio: 4 / 5;
+      padding: 18px;
+    }
+
+    .art-visual.event .art-kicker {
+      font-size: 12px;
+      line-height: 1.1;
+      max-width: 100%;
+    }
+
+    .art-visual.event h4 {
+      font-size: 29px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .event-date {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      min-height: 64px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      font-weight: 1000;
+      line-height: .95;
+      text-align: center;
+      text-transform: uppercase;
+      box-shadow: 0 12px 26px rgba(0,0,0,.22);
+    }
+
+    .event-date strong {
+      display: block;
+      color: var(--brand);
+      font-size: 22px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .art-visual.menu {
+      aspect-ratio: 3 / 4;
+      background-color: #211915;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 20px;
+    }
+
+    .art-visual.menu:before {
+      background:
+        radial-gradient(circle at 78% 12%, rgba(242,184,75,.18), transparent 30%),
+        linear-gradient(180deg, rgba(33,25,21,.34), rgba(33,25,21,.92));
+    }
+
+    .menu-list {
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+      padding: 14px 0 12px;
+      border-top: 1px solid rgba(242,184,75,.34);
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff3e5;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .menu-row span:first-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-row span:last-child {
+      color: var(--gold);
+      font-weight: 1000;
+      white-space: nowrap;
+    }
+
+    .menu-total {
+      margin-top: 8px;
+      color: var(--gold);
+      font-size: 36px;
+      font-weight: 1000;
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(242,184,75,.24);
+    }
+
+    .menu-subtitle {
+      color: #fff3e5;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      opacity: .9;
+    }
+
+    .art-visual:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 78%, rgba(242,184,75,.28), transparent 34%),
+        linear-gradient(180deg, rgba(0,0,0,.14), rgba(0,0,0,.86));
+      transition: opacity .2s ease;
+    }
+
+    .art-card:hover .art-visual {
+      filter: contrast(1.04) saturate(1.06);
+    }
+
+    .art-card:hover .art-visual:before {
+      opacity: .96;
+    }
+
+    .art-visual > * { position: relative; }
+
+    .art-visual h4 {
+      margin: 0;
+      font-size: 31px;
+      line-height: .95;
+      text-transform: uppercase;
+      max-width: 95%;
+      text-shadow: 0 3px 16px rgba(0,0,0,.52);
+    }
+
+    .art-visual p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #fff0df;
+    }
+
+    .offer-seal {
+      width: max-content;
+      max-width: 100%;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--ink);
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 1000;
+      text-transform: uppercase;
+      box-shadow: 0 0 28px rgba(242,184,75,.48);
+    }
+
+    .art-price {
+      display: block;
+      margin-top: 8px;
+      color: var(--gold);
+      font-size: 30px;
+      font-weight: 1000;
+      line-height: .95;
+      text-shadow: 0 0 24px rgba(242,184,75,.34);
+    }
+
+    .art-kicker {
+      display: block;
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .art-visual.beer { background-image: url("https://images.unsplash.com/photo-1532635241-17e820acc59f?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.lunch { background-image: url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.music { background-image: url("https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.feijoada { background-image: url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.porcao { background-image: url("https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.chopp { background-image: url("https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.boteco { background-image: url("https://images.unsplash.com/photo-1559329007-40df8a9345d8?auto=format&fit=crop&w=700&q=88"); }
+    .art-visual.executive { background-image: url("https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=700&q=88"); }
+
+    .art-info {
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .art-info span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .art-info strong {
+      font-size: 14px;
+    }
+
+    @media (max-width: 1120px) {
+      .stats, .gallery, .social-proof, .outcome-strip, .testimonial-grid, .value-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .value-row { grid-template-columns: 1fr; }
+      .dashboard-grid, .builder { grid-template-columns: 1fr; }
+      .preview-stage, .poster-content { min-height: 390px; }
+      .mockups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ai-panel { position: static; }
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        padding: 14px;
+      }
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .nav button {
+        justify-content: center;
+        padding: 0 8px;
+      }
+      .nav button span { display: none; }
+      .topbar {
+        padding: 14px;
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .actions { justify-content: space-between; }
+      .page { padding: 22px 14px 30px; }
+      .page-head { flex-direction: column; }
+      .trial-cta { flex-direction: column; align-items: stretch; }
+      .expert-mode { flex-direction: column; align-items: flex-start; }
+      h2 { font-size: 31px; }
+      .stats, .gallery, .mockups, .social-proof, .outcome-strip, .testimonial-grid, .value-compare { grid-template-columns: 1fr; }
+      .campaign {
+        grid-template-columns: 62px minmax(0, 1fr);
+      }
+      .campaign .badge { grid-column: 2; width: max-content; }
+      .thumb { width: 62px; height: 62px; }
+      .format-grid, .style-grid { grid-template-columns: 1fr; }
+      .poster-content h3 { font-size: 34px; }
+      .price strong { font-size: 52px; }
+      .poster-content { padding: 24px; }
+      .skeleton-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3h8l1 5H7l1-5Z"/><path d="M7 8h10v13H7z"/><path d="M10 12h4"/><path d="M10 16h4"/></svg>
+        </div>
+        <div>
+          <h1>criativo.bar</h1>
+          <p>IA para bares e restaurantes</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <button class="active" data-page="dashboard" title="Painel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 13h8V3H3v10Z"/><path d="M13 21h8V11h-8v10Z"/><path d="M13 3h8v6h-8V3Z"/><path d="M3 21h8v-6H3v6Z"/></svg>
+          <span>Painel</span>
+        </button>
+        <button data-page="creator" title="Criar arte">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+          <span>Criar arte</span>
+        </button>
+        <button data-page="gallery" title="Galeria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h3l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="m8 15 2-2 2 2 3-4 4 6"/></svg>
+          <span>Galeria</span>
+        </button>
+      </nav>
+
+      <div class="trial-card" id="trialCard">
+        <strong>🎉 TESTE GRATUITO DISPONÍVEL</strong>
+        <p id="trialStatus">Ative quando quiser.</p>
+        <p id="trialDescription">3 dias para criar campanhas. Sem cartão de crédito.</p>
+        <div class="trial-actions">
+          <button class="trial-btn" id="openTrialModal" type="button">COMEÇAR TESTE GRÁTIS</button>
+        </div>
+      </div>
+
+      <div class="sidebar-panel">
+        <strong>PLANO PRO</strong>
+        <div class="popular-badge">⭐ PLANO MAIS ESCOLHIDO</div>
+        <div class="plan-price"><b>R$79</b><span>/mês</span></div>
+        <div class="daily-price">Menos de R$2,70 por dia</div>
+        <ul class="plan-list">
+          <li>✓ Campanhas ilimitadas para divulgar seu estabelecimento</li>
+          <li>✓ Sem marca d'água</li>
+          <li>✓ Download em alta qualidade</li>
+        </ul>
+        <button class="upgrade-btn" data-trial-cta type="button">COMEÇAR TESTE GRÁTIS</button>
+        <p>3 dias gratuitos. Sem cartão de crédito. Ative quando quiser.</p>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" placeholder="Buscar campanhas, estilos ou formatos">
+        </div>
+        <div class="actions">
+          <button class="icon-btn" title="Notificações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M10 21h4"/></svg>
+          </button>
+          <button class="primary" data-trial-cta type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+            COMEÇAR TESTE GRÁTIS
+          </button>
+        </div>
+      </header>
+
+      <section class="page active" id="dashboard">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+              Painel do negócio
+            </div>
+            <h2>Crie campanhas para seu bar em menos de 30 segundos.</h2>
+            <p>Mais movimento no salão. Mais reservas. Mais vendas. Descreva sua promoção e a IA transforma em campanha pronta para publicar.</p>
+          </div>
+          <button class="ghost" data-page="gallery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h3l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+            Ver galeria
+          </button>
+        </div>
+
+        <div class="trial-cta">
+          <div>
+            <strong>COMEÇAR TESTE GRÁTIS</strong>
+            <span>3 dias gratuitos. Sem cartão de crédito. Ative quando quiser.</span>
+          </div>
+          <button class="primary" data-trial-cta type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+            COMEÇAR TESTE GRÁTIS
+          </button>
+        </div>
+
+        <div class="outcome-strip">
+          <div class="outcome-item"><span>✓</span>Mais movimento no salão</div>
+          <div class="outcome-item"><span>✓</span>Mais reservas</div>
+          <div class="outcome-item"><span>✓</span>Mais alcance nas redes sociais</div>
+          <div class="outcome-item"><span>✓</span>Menos tempo criando campanhas</div>
+        </div>
+
+        <div class="expert-mode">
+          <div>
+            <strong id="expertTitle">IA Especialista em Bares e Restaurantes</strong>
+            <span id="expertSubtitle">Transforme promoções em campanhas que chamam atenção e ajudam a vender mais.</span>
+          </div>
+          <div class="expert-status">Modo especialista ativo</div>
+        </div>
+
+        <div class="social-proof">
+          <div class="proof-item"><strong>Rápido</strong><span>campanhas criadas em segundos</span></div>
+          <div class="proof-item"><strong>Real</strong><span>feito para bares divulgarem promoções</span></div>
+          <div class="proof-item"><strong>Prático</strong><span>campanhas prontas para publicar</span></div>
+          <div class="proof-item"><strong>Publicação</strong><span>peças prontas para vender mais</span></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span>Campanhas criadas</span><strong>IA</strong><small>em segundos</small></div>
+          <div class="stat"><span>Peças prontas</span><strong>Post</strong><small>stories, eventos e cardápios</small></div>
+          <div class="stat"><span>Análise de valor</span><strong>IA</strong><small>tempo, custo e produção</small></div>
+          <div class="stat"><span>Objetivo</span><strong>Vender</strong><small>mais movimento e reservas</small></div>
+        </div>
+
+        <div class="value-row">
+          <article class="smart-card">
+            <h3>Recomendação estratégica da IA</h3>
+            <div class="recommendation-grid">
+              <div class="recommendation-copy">
+                <span class="ai-day" id="recommendationDay">🍺 Quinta-feira</span>
+                <p><strong>Objetivo:</strong> <span id="recommendationObjective">aumentar movimento no salão.</span></p>
+                <p><strong>Campanha:</strong><br><span id="recommendationCampaign">Chopp em Dobro</span></p>
+                <p><strong>Motivo:</strong> <span id="recommendationReason">promoções com preço visível costumam gerar mais engajamento em horários de pico.</span></p>
+                <p><strong>Potencial:</strong> <span id="recommendationPotential">Alto para reservas e vendas no balcão.</span></p>
+              </div>
+              <button class="primary" data-page="creator">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+                Gerar campanha
+              </button>
+            </div>
+          </article>
+
+          <article class="smart-card economy-card">
+            <div class="economy-head">
+              <div class="economy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15h0"/></svg>
+              </div>
+              <div>
+                <h3>Descubra quanto você pode economizar</h3>
+                <p class="economy-intro">A IA calcula automaticamente sua economia com base nas campanhas criadas.</p>
+              </div>
+            </div>
+            <div class="economy-benefits">
+              <div><span>✓</span>Tempo criando campanhas</div>
+              <div><span>✓</span>Custos com designer</div>
+              <div><span>✓</span>Produção de conteúdo</div>
+              <div><span>✓</span>Gestão de promoções</div>
+            </div>
+            <div class="economy-extra">Análise inteligente para entender tempo, custos e produção de campanhas.</div>
+            <button class="mini" data-page="creator" type="button">Ver análise</button>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="section">
+            <div class="section-title">
+              <h3>Campanhas recentes</h3>
+              <button class="mini" data-page="creator">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+                Criar
+              </button>
+            </div>
+            <div class="creative-row">
+              <article class="campaign">
+                <div class="thumb beer"></div>
+                <div><h4>CHOPP EM DOBRO</h4><p>R$7,99<br>Hoje até 22h</p></div>
+                <span class="badge">Story</span>
+              </article>
+              <article class="campaign">
+                <div class="thumb food"></div>
+                <div><h4>FEIJOADA COMPLETA</h4><p>R$39,90<br>Caipirinha grátis</p></div>
+                <span class="badge">Post</span>
+              </article>
+              <article class="campaign">
+                <div class="thumb music"></div>
+                <div><h4>SAMBA AO VIVO</h4><p>Sexta • 20h<br>Reserve sua mesa</p></div>
+                <span class="badge">Evento</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">
+              <h3>Prévia em destaque</h3>
+              <button class="icon-btn" title="Baixar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              </button>
+            </div>
+            <div class="preview-stage">
+              <div class="sponsored">Campanha patrocinada</div>
+              <div class="poster-content">
+                <div class="tag" id="previewBusiness">Oferta criada pela IA</div>
+                <h3 id="previewTitle">Happy hour no balcão</h3>
+                <p id="previewSubtitle">Chopp gelado, porção crocante e chamada pronta para lotar o salão hoje.</p>
+                <div class="price"><span id="previewPriceLabel">chopp gelado por</span><strong id="previewPrice">R$7,99</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="conversion-row">
+          <div class="section-title">
+            <h3>Quem divulga com o Criativo.Bar</h3>
+            <span class="ai-day">Campanhas prontas para o dia a dia</span>
+          </div>
+          <div class="testimonial-grid">
+            <article class="quote-card">
+              <p>"Antes eu gastava mais de uma hora criando posts. Agora faço campanhas em minutos."</p>
+              <strong>Marcos Oliveira • Bar do Zé</strong>
+            </article>
+            <article class="quote-card">
+              <p>"Consegui divulgar promoções com mais frequência sem depender de designer."</p>
+              <strong>Ana Paula Costa • Boteco da Vila</strong>
+            </article>
+            <article class="quote-card">
+              <p>"A IA me ajuda a transformar eventos em campanhas prontas para publicar."</p>
+              <strong>Renato Martins • Restaurante Sabor da Casa</strong>
+            </article>
+          </div>
+          <div class="trial-cta">
+            <div>
+              <strong>COMEÇAR TESTE GRÁTIS</strong>
+              <span>3 dias gratuitos. Sem cartão de crédito. Ative quando quiser.</span>
+            </div>
+            <button class="primary" data-trial-cta type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+              COMEÇAR TESTE GRÁTIS
+            </button>
+          </div>
+        </div>
+
+        <div class="conversion-row">
+          <div class="section-title">
+            <h3>Quanto custa divulgar seu estabelecimento?</h3>
+            <span class="ai-day">Comparação de valor</span>
+          </div>
+          <div class="value-compare">
+            <article class="compare-card">
+              <strong>Designer freelancer</strong>
+              <div class="compare-price">R$80 a R$200</div>
+              <span>por arte, com prazo e revisões separados.</span>
+            </article>
+            <article class="compare-card">
+              <strong>Agência</strong>
+              <div class="compare-price">R$500 a R$2.000</div>
+              <span>por mês para manter campanhas recorrentes.</span>
+            </article>
+            <article class="compare-card featured">
+              <strong>Criativo.Bar</strong>
+              <div class="compare-price">R$79/mês</div>
+              <span>campanhas ilimitadas para gerar movimento, reservas e vendas.</span>
+            </article>
+          </div>
+          <div class="trial-cta">
+            <div>
+              <strong>COMEÇAR TESTE GRÁTIS</strong>
+              <span>3 dias gratuitos. Sem cartão de crédito. Ative quando quiser.</span>
+            </div>
+            <button class="primary" data-trial-cta type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+              COMEÇAR TESTE GRÁTIS
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="creator">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 2.6 5.3L20 9l-4 3.9.9 5.6L12 15.8 7.1 18.5l.9-5.6L4 9l5.4-.7L12 3Z"/></svg>
+              Criador de campanhas
+            </div>
+            <h2>Descreva a promoção e receba campanhas prontas.</h2>
+            <p>A IA cria posts, stories, eventos e cardápios com um objetivo simples: atrair mais clientes para o seu estabelecimento.</p>
+          </div>
+        </div>
+
+        <div class="builder">
+          <form class="form-panel">
+            <label>
+              Nome do estabelecimento
+              <input id="businessNameInput" value="Boteco do João">
+            </label>
+            <label>
+              O que você quer divulgar?
+              <textarea id="briefing">Chopp em dobro hoje das 19h às 22h, com porção da casa e samba ao vivo.</textarea>
+            </label>
+            <label>
+              Tipo de peça
+              <div class="format-grid">
+                <button type="button" class="choice active">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/></svg>
+                  Story
+                </button>
+                <button type="button" class="choice">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8"/></svg>
+                  Post
+                </button>
+                <button type="button" class="choice">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                  Cardápio
+                </button>
+                <button type="button" class="choice">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 2v4M16 2v4M3 10h18"/><path d="M5 5h14v17H5z"/></svg>
+                  Evento
+                </button>
+              </div>
+            </label>
+            <label>
+              Estilo visual
+              <div class="style-grid">
+                <button type="button" class="choice active"><span class="swatch root"></span>Boteco raiz</button>
+                <button type="button" class="choice"><span class="swatch neon"></span>Neon happy hour</button>
+                <button type="button" class="choice"><span class="swatch premium"></span>Premium escuro</button>
+                <button type="button" class="choice"><span class="swatch executive"></span>Almoço executivo</button>
+              </div>
+            </label>
+            <label>
+              Tom da chamada
+              <select>
+                <option>Direto e vendedor</option>
+                <option>Divertido e informal</option>
+                <option>Sofisticado</option>
+                <option>Urgente para hoje</option>
+              </select>
+            </label>
+            <button type="button" class="primary" id="generateBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+              Gerar 3 campanhas
+            </button>
+          </form>
+
+          <div class="result-panel">
+            <div class="result-tools">
+              <div class="segmented">
+                <button class="active">Variações</button>
+                <button>Editar</button>
+                <button>Texto</button>
+              </div>
+              <span class="publish-feedback" id="publishFeedback">Pronto para publicar</span>
+              <div class="actions">
+                <button class="ghost" id="publishBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12 20 4l-4 16-4-7-8-1Z"/><path d="m12 13 4-4"/></svg>
+                  Publicar
+                </button>
+                <button class="ghost">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  Baixar
+                </button>
+              </div>
+            </div>
+
+            <div class="result-ai-badge">✨ Gerado por IA especialista em bares e restaurantes</div>
+
+            <div class="generation" id="generation">
+              <p id="generationText">Analisando promoção</p>
+              <div class="ai-signal" id="aiSignal">A IA identificou potencial para aumentar o fluxo de clientes.</div>
+              <div class="progress"><span id="progressBar"></span></div>
+            </div>
+
+            <div class="skeleton-row" id="skeletons">
+              <div class="skeleton"></div>
+              <div class="skeleton"></div>
+              <div class="skeleton"></div>
+            </div>
+
+            <div class="mockups">
+              <article class="mockup a">
+                <div class="mockup-inner">
+                  <div class="mockup-top"><span class="logo-pill">Boteco do João</span><span class="promo-stamp">Promoção</span></div>
+                  <div><h4 class="mockup-title">Chopp em dobro</h4><span class="mockup-price">R$ 7,99</span><span class="mockup-urgency">Hoje das 18h às 22h</span><p class="mockup-copy">Oferta limitada para chamar a turma agora.</p><button class="mini">Usar esta</button></div>
+                </div>
+              </article>
+              <article class="mockup b">
+                <div class="mockup-inner">
+                  <div class="mockup-top"><span class="logo-pill">Boteco do João</span><span class="promo-stamp">Oferta limitada</span></div>
+                  <div><h4 class="mockup-title">Porção + cerveja</h4><span class="mockup-price">R$ 49,90</span><span class="mockup-urgency">Só hoje</span><p class="mockup-copy">Mesa cheia, cerveja gelada e CTA direto.</p><button class="mini">Usar esta</button></div>
+                </div>
+              </article>
+              <article class="mockup c">
+                <div class="mockup-inner">
+                  <div class="mockup-top"><span class="logo-pill">Boteco do João</span><span class="promo-stamp">Hoje</span></div>
+                  <div><h4 class="mockup-title">Samba ao vivo</h4><span class="mockup-price">20H</span><span class="mockup-urgency">Reserve sua mesa</span><p class="mockup-copy">Campanha com urgência, horário e CTA claro.</p><button class="mini">Usar esta</button></div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <aside class="ai-panel">
+            <h3>✨ IA criou:</h3>
+            <div class="ai-list">
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>Headline</b><br><span id="aiHeadline">Chopp em dobro hoje</span></span></div>
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>Legenda</b><br><span id="aiCaption">Mesa cheia, samba ao vivo e chopp gelado até 22h.</span></span></div>
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>CTA</b><br><span id="aiCta">Reserve sua mesa agora</span></span></div>
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>Hashtags</b><br><span id="aiTags">#happyhour #boteco #choppemdobro</span></span></div>
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>Oferta principal</b><br><span id="aiOffer">Chopp em dobro com urgência para hoje</span></span></div>
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>Texto promocional</b><br><span id="aiPromo">Hoje tem oferta para trazer a turma toda.</span></span></div>
+              <div class="ai-item"><span class="ai-check">✓</span><span><b>Estratégia sugerida</b><br><span id="aiStrategy">Publicar entre 17h30 e 18h30 para capturar o happy hour.</span></span></div>
+            </div>
+            <div class="ai-copy">
+              <strong>Especialista do nicho</strong>
+              A IA prioriza oferta clara, preço visível, urgência e CTA para gerar mais movimento, reservas e vendas.
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="gallery">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h3l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+              Galeria de campanhas
+            </div>
+            <h2>Campanhas com aparência de agência, prontas para vender hoje.</h2>
+            <p>Campanhas criadas para bares, botecos e restaurantes com oferta clara, contraste forte e CTA de publicação.</p>
+          </div>
+          <button class="primary" data-trial-cta type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+            COMEÇAR TESTE GRÁTIS
+          </button>
+        </div>
+
+        <div class="gallery-filters">
+          <button class="filter active" data-gallery-filter="todos">Todos</button>
+          <button class="filter" data-gallery-filter="stories">Stories</button>
+          <button class="filter" data-gallery-filter="posts">Posts</button>
+          <button class="filter" data-gallery-filter="eventos">Eventos</button>
+          <button class="filter" data-gallery-filter="cardapios">Cardápios</button>
+        </div>
+
+        <div class="gallery" id="galleryGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="onboarding-backdrop" id="onboarding" aria-hidden="true">
+    <div class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <div class="onboarding-step active" data-step="1">
+        <h3 id="onboardingTitle">Bem-vindo ao Criativo.Bar</h3>
+        <p>Qual o nome do seu estabelecimento?</p>
+        <label>
+          Nome do estabelecimento
+          <input id="onboardingName" placeholder="Ex: Boteco do João">
+        </label>
+        <label>
+          Cidade
+          <input id="onboardingCity" placeholder="Ex: São Paulo">
+        </label>
+        <div class="onboarding-actions">
+          <button class="primary onboarding-next" type="button">Continuar</button>
+        </div>
+      </div>
+
+      <div class="onboarding-step" data-step="2">
+        <h3>Qual tipo de estabelecimento?</h3>
+        <p>A IA usa isso para sugerir campanhas com linguagem mais precisa.</p>
+        <div class="radio-grid">
+          <label class="radio-choice"><input type="radio" name="businessType" value="Bar" checked> Bar</label>
+          <label class="radio-choice"><input type="radio" name="businessType" value="Boteco"> Boteco</label>
+          <label class="radio-choice"><input type="radio" name="businessType" value="Restaurante"> Restaurante</label>
+        </div>
+        <div class="onboarding-actions">
+          <button class="primary onboarding-next" type="button">Continuar</button>
+        </div>
+      </div>
+
+      <div class="onboarding-step" data-step="3">
+        <h3>Qual o principal objetivo agora?</h3>
+        <p>A IA usa esse objetivo para recomendar a campanha com maior potencial.</p>
+        <div class="radio-grid">
+          <label class="radio-choice"><input type="radio" name="businessGoal" value="Atrair mais clientes" checked> Atrair mais clientes</label>
+          <label class="radio-choice"><input type="radio" name="businessGoal" value="Divulgar evento"> Divulgar evento</label>
+          <label class="radio-choice"><input type="radio" name="businessGoal" value="Vender almoço"> Vender almoço</label>
+          <label class="radio-choice"><input type="radio" name="businessGoal" value="Promover cardápio"> Promover cardápio</label>
+        </div>
+        <div class="onboarding-actions">
+          <button class="primary onboarding-next" type="button">Continuar</button>
+        </div>
+      </div>
+
+      <div class="onboarding-step" data-step="4">
+        <h3>Qual promoção você divulga com mais frequência?</h3>
+        <p>Com isso, o Criativo.Bar já abre sugerindo campanhas mais relevantes.</p>
+        <div class="radio-grid">
+          <label class="radio-choice"><input type="radio" name="frequentPromo" value="Happy Hour" checked> Happy Hour</label>
+          <label class="radio-choice"><input type="radio" name="frequentPromo" value="Chopp em dobro"> Chopp em dobro</label>
+          <label class="radio-choice"><input type="radio" name="frequentPromo" value="Feijoada"> Feijoada</label>
+          <label class="radio-choice"><input type="radio" name="frequentPromo" value="Almoço Executivo"> Almoço Executivo</label>
+          <label class="radio-choice"><input type="radio" name="frequentPromo" value="Eventos"> Eventos</label>
+          <label class="radio-choice"><input type="radio" name="frequentPromo" value="Outro"> Outro</label>
+        </div>
+        <div class="onboarding-actions">
+          <button class="primary" id="finishOnboarding" type="button">Finalizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="trialModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="trialModalTitle">
+      <h3 id="trialModalTitle">Teste grátis por 3 dias</h3>
+      <ul class="modal-list">
+        <li>✓ Todos os recursos liberados</li>
+        <li>✓ Até 15 criativos</li>
+        <li>✓ Sem cartão de crédito</li>
+        <li>✓ Cancele quando quiser</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="primary" id="activateTrial" type="button">COMEÇAR TESTE GRÁTIS</button>
+        <button class="ghost" id="closeTrialModal" type="button">Depois</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pages = document.querySelectorAll(".page");
+    const navButtons = document.querySelectorAll("[data-page]");
+
+    function showPage(id) {
+      pages.forEach((page) => page.classList.toggle("active", page.id === id));
+      document.querySelectorAll(".nav button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.page === id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.page));
+    });
+
+    document.querySelectorAll(".choice").forEach((button) => {
+      button.addEventListener("click", () => {
+        const group = button.closest(".format-grid, .style-grid");
+        group.querySelectorAll(".choice").forEach((choice) => choice.classList.remove("active"));
+        button.classList.add("active");
+      });
+    });
+
+    const galleryGrid = document.querySelector("#galleryGrid");
+    const galleryItems = {
+      todos: [
+        { type: "story", image: "https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=700&q=88", seal: "Preço destacado", kicker: "Chopp em dobro", title: "Hoje", price: "R$7,99", subtitle: "Hoje até 21h", name: "Chopp em dobro", meta: "Story 9:16" },
+        { type: "post", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=88", seal: "Sábado especial", kicker: "Feijoada completa", title: "Caipirinha grátis", price: "R$39,90", subtitle: "Sábado", name: "Feijoada completa", meta: "Post quadrado" },
+        { type: "event", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=700&q=88", seal: "Evento", kicker: "Samba ao vivo", title: "Sexta", price: "20H", subtitle: "Reserve sua mesa", date: "SEX", name: "Samba ao vivo", meta: "Peça de evento" },
+        { type: "menu", image: "https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=700&q=88", seal: "Cardápio", kicker: "Menu executivo", title: "Prato do dia", price: "R$24,90", subtitle: "Preço único do executivo", items: [{ label: "Bife acebolado", price: "R$24,90" }, { label: "Frango grelhado", price: "R$24,90" }, { label: "Tilápia da casa", price: "R$24,90" }], name: "Menu executivo", meta: "Cardápio premium" }
+      ],
+      stories: [
+        { type: "story", image: "https://images.unsplash.com/photo-1532635241-17e820acc59f?auto=format&fit=crop&w=700&q=88", seal: "Promoção", kicker: "Chopp em dobro", title: "Hoje", price: "R$7,99", subtitle: "Hoje até 21h", name: "Chopp em dobro", meta: "Story 9:16" },
+        { type: "story", image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=700&q=88", seal: "Arraste", kicker: "Happy hour", title: "17H às 20H", price: "Reserve", subtitle: "Campanha recomendada para horário de pico", name: "Happy hour", meta: "Story 9:16" },
+        { type: "story", image: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=700&q=88", seal: "Somente hoje", kicker: "Porção + cerveja", title: "Serve até 3", price: "R$49,90", subtitle: "Oferta otimizada para gerar movimento no salão", name: "Porção + cerveja", meta: "Story 9:16" }
+      ],
+      posts: [
+        { type: "post", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=88", seal: "Sábado especial", kicker: "Feijoada completa", title: "Caipirinha grátis", price: "R$39,90", subtitle: "Sábado", name: "Feijoada completa", meta: "Post quadrado" },
+        { type: "post", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=88", seal: "Menu do dia", kicker: "Almoço completo", title: "Segunda a sexta", price: "R$24,90", subtitle: "Campanha otimizada para horário de almoço", name: "Almoço completo", meta: "Post quadrado" },
+        { type: "post", image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=88", seal: "Domingo", kicker: "Churrasco de domingo", title: "Na brasa", price: "R$49,90", subtitle: "Reserve sua mesa", name: "Churrasco de domingo", meta: "Post quadrado" }
+      ],
+      eventos: [
+        { type: "event", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=700&q=88", seal: "Atração confirmada", kicker: "Samba ao vivo", title: "Sexta", price: "20H", subtitle: "Reserve sua mesa", date: "SEX", name: "Samba ao vivo", meta: "Peça de evento" },
+        { type: "event", image: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=700&q=88", seal: "Hoje", kicker: "Noite do pagode", title: "Hoje", price: "21H", subtitle: "Últimas mesas", date: "HOJE", name: "Noite do pagode", meta: "Peça de evento" },
+        { type: "event", image: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=700&q=88", seal: "Agenda da casa", kicker: "Agenda da casa", title: "Música ao vivo", price: "20H", subtitle: "Reserve sua mesa", date: "HOJE", name: "Música ao vivo", meta: "Peça de evento" }
+      ],
+      cardapios: [
+        { type: "menu", image: "https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=700&q=88", seal: "Menu profissional", kicker: "Menu executivo", title: "Prato do dia", price: "R$24,90", subtitle: "Preço único do executivo", items: [{ label: "Bife acebolado", price: "R$24,90" }, { label: "Frango grelhado", price: "R$24,90" }, { label: "Tilápia da casa", price: "R$24,90" }], name: "Menu executivo", meta: "Cardápio premium" },
+        { type: "menu", image: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=700&q=88", seal: "Combo do boteco", kicker: "Porção + Chopp", title: "Combo do boteco", price: "R$39,90", subtitle: "Destaque de combo", items: [{ label: "Porção da casa", price: "R$29,90" }, { label: "Chopp gelado", price: "R$9,90" }, { label: "Molho especial", price: "incluso" }], name: "Combo do boteco", meta: "Cardápio premium" },
+        { type: "menu", image: "https://images.unsplash.com/photo-1559329007-40df8a9345d8?auto=format&fit=crop&w=700&q=88", seal: "Happy hour", kicker: "Menu happy hour", title: "Das 17h às 20h", price: "A partir de R$7,99", subtitle: "Ofertas selecionadas", items: [{ label: "Chopp pilsen", price: "R$7,99" }, { label: "Batata rústica", price: "R$24,90" }, { label: "Isca de frango", price: "R$29,90" }], name: "Menu happy hour", meta: "Cardápio premium" }
+      ]
+    };
+
+    function downloadIcon() {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+    }
+
+    function renderCreative(item) {
+      const menu = item.type === "menu"
+        ? `<div class="menu-subtitle">${item.subtitle}</div><div class="menu-list">${item.items.map((line) => `<div class="menu-row"><span>${line.label}</span><span>${line.price}</span></div>`).join("")}</div>`
+        : "";
+      const eventDate = item.type === "event" ? `<span class="event-date">${item.date}<strong>${item.price}</strong></span>` : `<span class="offer-seal">${item.seal}</span>`;
+      return `
+        <article class="art-card">
+          <div class="art-visual ${item.type}" style="background-image: url('${item.image}')">
+            ${eventDate}
+            <div>
+              <span class="art-kicker">${item.kicker}</span>
+              <h4>${item.title}</h4>
+              ${item.type === "menu" ? menu : `<span class="art-price">${item.price}</span><p>${item.subtitle}</p>`}
+            </div>
+          </div>
+          <div class="art-info"><div><strong>${item.name}</strong><span>${item.meta}</span></div><button class="icon-btn" title="Baixar">${downloadIcon()}</button></div>
+        </article>
+      `;
+    }
+
+    function renderGallery(filter = "todos") {
+      galleryGrid.style.opacity = "0";
+      window.setTimeout(() => {
+        galleryGrid.innerHTML = galleryItems[filter].map(renderCreative).join("");
+        galleryGrid.style.opacity = "1";
+      }, 120);
+    }
+
+    document.querySelectorAll(".filter").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".filter").forEach((filter) => filter.classList.remove("active"));
+        button.classList.add("active");
+        renderGallery(button.dataset.galleryFilter);
+      });
+    });
+
+    renderGallery();
+
+    document.querySelectorAll(".segmented button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".segmented button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+      });
+    });
+
+    const trialModal = document.querySelector("#trialModal");
+    const openTrialModal = document.querySelector("#openTrialModal");
+    const closeTrialModal = document.querySelector("#closeTrialModal");
+    const activateTrial = document.querySelector("#activateTrial");
+    const trialStatus = document.querySelector("#trialStatus");
+    const trialDescription = document.querySelector("#trialDescription");
+    const onboarding = document.querySelector("#onboarding");
+    const onboardingSteps = document.querySelectorAll(".onboarding-step");
+    const onboardingName = document.querySelector("#onboardingName");
+    const onboardingCity = document.querySelector("#onboardingCity");
+    const finishOnboarding = document.querySelector("#finishOnboarding");
+    let onboardingStep = 1;
+    const profileKey = "criativoBarProfile";
+
+    const campaignByGoal = {
+      "Atrair mais clientes": {
+        campaign: "Chopp em Dobro",
+        headline: "CHOPP EM DOBRO",
+        price: "R$7,99",
+        urgency: "HOJE ATÉ 22H",
+        objective: "aumentar movimento no salão.",
+        cta: "Chame a turma agora",
+        reason: "promoções com preço visível costumam gerar mais engajamento em horários de pico.",
+        potential: "Alto para reservas e vendas no balcão.",
+        briefing: "Chopp em dobro hoje das 18h às 22h, com chamada direta para atrair mais clientes."
+      },
+      "Divulgar evento": {
+        campaign: "Samba ao Vivo",
+        headline: "SAMBA AO VIVO",
+        price: "20H",
+        urgency: "RESERVE SUA MESA",
+        objective: "gerar reservas para o evento.",
+        cta: "Reserve sua mesa",
+        reason: "eventos com data, horário e CTA claro ajudam a transformar visualizações em reservas.",
+        potential: "Alto para reservas antecipadas e mesas ocupadas.",
+        briefing: "Samba ao vivo hoje às 20h, com foco em reservas e últimas mesas."
+      },
+      "Vender almoço": {
+        campaign: "Almoço Executivo",
+        headline: "ALMOÇO EXECUTIVO",
+        price: "R$24,90",
+        urgency: "SEGUNDA A SEXTA",
+        objective: "aumentar vendas no horário de almoço.",
+        cta: "Garanta seu prato",
+        reason: "campanhas de almoço funcionam melhor com preço claro, prato completo e horário bem definido.",
+        potential: "Alto para fluxo no almoço e pedidos recorrentes.",
+        briefing: "Almoço executivo com preço claro, chamada para vender mais no horário de almoço."
+      },
+      "Promover cardápio": {
+        campaign: "Combo da Casa",
+        headline: "COMBO DA CASA",
+        price: "R$39,90",
+        urgency: "CARDÁPIO DA CASA",
+        objective: "destacar produtos e combos do cardápio.",
+        cta: "Ver combo de hoje",
+        reason: "combos organizados facilitam a escolha e aumentam o valor percebido do pedido.",
+        potential: "Alto para vendas de combos e produtos da casa.",
+        briefing: "Combo da casa com itens do cardápio, preço em destaque e chamada para vender mais."
+      }
+    };
+
+    function getCampaign(profile) {
+      return campaignByGoal[profile.goal] || campaignByGoal["Atrair mais clientes"];
+    }
+
+    function getSavedProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(profileKey) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function saveProfile(profile) {
+      localStorage.setItem(profileKey, JSON.stringify(profile));
+      localStorage.setItem("criativoBarOnboardingDone", "true");
+    }
+
+    function pluralType(type) {
+      return type === "Boteco" ? "Botecos" : type === "Restaurante" ? "Restaurantes" : "Bares";
+    }
+
+    function lowerType(type) {
+      return (type || "Bar").toLowerCase();
+    }
+
+    function applyProfile(profile) {
+      if (!profile) return;
+
+      const campaign = getCampaign(profile);
+      const cityText = profile.city ? ` em ${profile.city}` : "";
+      const business = profile.name || "Boteco do João";
+      const type = profile.type || "Bar";
+      const typePlural = pluralType(type);
+
+      document.querySelector("#dashboard .page-head h2").textContent = `Crie campanhas para seu ${lowerType(type)} em menos de 30 segundos.`;
+      document.querySelector("#dashboard .page-head p").textContent = `Mais movimento no salão. Mais reservas. Mais vendas para o ${business}. A IA transforma sua promoção em campanha pronta para publicar.`;
+      document.querySelector("#expertTitle").textContent = `IA Especialista em ${typePlural}`;
+      document.querySelector("#expertSubtitle").textContent = `Treinada para criar campanhas promocionais para ${lowerType(type)}${cityText}, com foco em movimento, reservas e vendas.`;
+
+      document.querySelector("#recommendationObjective").textContent = campaign.objective;
+      document.querySelector("#recommendationCampaign").textContent = campaign.campaign;
+      document.querySelector("#recommendationReason").textContent = `Para o ${business}, a IA recomenda uma campanha de ${campaign.campaign} para ${campaign.objective.replace(".", "")}. ${profile.city ? `Campanha otimizada para ${typePlural.toLowerCase()} em ${profile.city}.` : campaign.reason}`;
+      document.querySelector("#recommendationPotential").textContent = campaign.potential;
+      document.querySelector("#recommendationDay").textContent = profile.city ? `📍 ${profile.city}` : "🍺 Hoje";
+
+      document.querySelector("#previewBusiness").textContent = business;
+      document.querySelector("#previewTitle").textContent = campaign.headline;
+      document.querySelector("#previewSubtitle").textContent = `${campaign.urgency}. ${campaign.cta}. Campanha criada para o ${business}.`;
+      document.querySelector("#previewPriceLabel").textContent = campaign.campaign;
+      document.querySelector("#previewPrice").textContent = campaign.price;
+
+      document.querySelector("#businessNameInput").value = business;
+      briefing.value = `${campaign.briefing} ${profile.promo ? `Promoção recorrente: ${profile.promo}.` : ""}`.trim();
+      document.querySelectorAll(".logo-pill").forEach((pill) => { pill.textContent = business; });
+      document.querySelector(".result-ai-badge").textContent = `✨ Gerado por IA especialista em ${typePlural.toLowerCase()}`;
+
+      document.querySelectorAll(".mockup-title").forEach((item) => { item.textContent = campaign.campaign; });
+      document.querySelectorAll(".mockup-price").forEach((item) => { item.textContent = campaign.price; });
+      document.querySelectorAll(".mockup-urgency").forEach((item) => { item.textContent = campaign.urgency; });
+      document.querySelectorAll(".mockup-copy").forEach((item) => { item.textContent = `${campaign.cta}. Oferta personalizada para o ${business}.`; });
+
+      const recent = document.querySelector(".creative-row .campaign");
+      if (recent) {
+        recent.querySelector("h4").textContent = campaign.headline;
+        recent.querySelector("p").innerHTML = `${campaign.price}<br>${campaign.urgency}`;
+      }
+
+      updateAiCopy();
+    }
+
+    function showOnboardingStep(step) {
+      onboardingStep = step;
+      onboardingSteps.forEach((item) => item.classList.toggle("active", item.dataset.step === String(step)));
+    }
+
+    function setOnboarding(open) {
+      onboarding.classList.toggle("active", open);
+      onboarding.setAttribute("aria-hidden", String(!open));
+    }
+
+    if (!localStorage.getItem("criativoBarOnboardingDone")) {
+      setOnboarding(true);
+      window.setTimeout(() => onboardingName.focus(), 250);
+    }
+
+    document.querySelectorAll(".onboarding-next").forEach((button) => {
+      button.addEventListener("click", () => showOnboardingStep(onboardingStep + 1));
+    });
+
+    finishOnboarding.addEventListener("click", () => {
+      const profile = {
+        name: onboardingName.value.trim() || "Boteco do João",
+        city: onboardingCity.value.trim(),
+        type: document.querySelector("input[name='businessType']:checked")?.value || "Bar",
+        goal: document.querySelector("input[name='businessGoal']:checked")?.value || "Atrair mais clientes",
+        promo: document.querySelector("input[name='frequentPromo']:checked")?.value || "Happy Hour"
+      };
+
+      saveProfile(profile);
+      applyProfile(profile);
+      setOnboarding(false);
+    });
+
+    function setTrialModal(open) {
+      trialModal.classList.toggle("active", open);
+      trialModal.setAttribute("aria-hidden", String(!open));
+    }
+
+    document.querySelectorAll("#openTrialModal, [data-trial-cta]").forEach((button) => {
+      button.addEventListener("click", () => setTrialModal(true));
+    });
+    closeTrialModal.addEventListener("click", () => setTrialModal(false));
+    trialModal.addEventListener("click", (event) => {
+      if (event.target === trialModal) setTrialModal(false);
+    });
+    activateTrial.addEventListener("click", () => {
+      trialStatus.textContent = "Teste ativo: 3 dias restantes.";
+      trialDescription.textContent = "15 de 15 criativos disponíveis.";
+      openTrialModal.textContent = "Teste ativado";
+      openTrialModal.disabled = true;
+      document.querySelectorAll("[data-trial-cta]").forEach((button) => {
+        button.textContent = "Teste ativado";
+        button.disabled = true;
+      });
+      setTrialModal(false);
+    });
+
+    const briefing = document.querySelector("#briefing");
+    const generateBtn = document.querySelector("#generateBtn");
+    const generation = document.querySelector("#generation");
+    const generationText = document.querySelector("#generationText");
+    const aiSignal = document.querySelector("#aiSignal");
+    const progressBar = document.querySelector("#progressBar");
+    const skeletons = document.querySelector("#skeletons");
+    const mockups = document.querySelector(".mockups");
+    const publishBtn = document.querySelector("#publishBtn");
+    const publishFeedback = document.querySelector("#publishFeedback");
+
+    const aiFields = {
+      headline: document.querySelector("#aiHeadline"),
+      caption: document.querySelector("#aiCaption"),
+      cta: document.querySelector("#aiCta"),
+      tags: document.querySelector("#aiTags"),
+      offer: document.querySelector("#aiOffer"),
+      promo: document.querySelector("#aiPromo"),
+      strategy: document.querySelector("#aiStrategy")
+    };
+
+    function updateAiCopy() {
+      const text = briefing.value.toLowerCase();
+      const isLunch = text.includes("almoço") || text.includes("feijoada") || text.includes("executivo");
+      const isMusic = text.includes("samba") || text.includes("ao vivo") || text.includes("música");
+      const isChopp = text.includes("chopp") || text.includes("cerveja");
+
+      aiFields.headline.textContent = isLunch ? "Almoço para lotar o salão" : isMusic ? "Samba ao vivo para gerar reservas" : isChopp ? "Chopp gelado para trazer movimento" : "Oferta criada para vender hoje";
+      aiFields.caption.textContent = isLunch ? "Prato completo, preço claro e chamada para aumentar o fluxo no almoço." : isMusic ? "Música ao vivo, mesa cheia e CTA para gerar reservas agora." : "Oferta direta, urgência e linguagem de boteco para aumentar conversão.";
+      aiFields.cta.textContent = isMusic ? "Reserve sua mesa" : isLunch ? "Garanta seu prato" : "Chame a turma agora";
+      aiFields.tags.textContent = isLunch ? "#almocoexecutivo #restaurante #pratododia" : isMusic ? "#sambaaovivo #barzinho #boteco" : "#happyhour #choppemdobro #boteco";
+      aiFields.offer.textContent = isLunch ? "Oferta de almoço com preço claro" : isMusic ? "Evento com reserva e horário em destaque" : "Chopp em dobro com urgência para hoje";
+      aiFields.promo.textContent = isChopp ? "Preço destacado para aumentar a conversão." : "Campanha ajustada para atrair mais clientes ao salão.";
+      aiFields.strategy.textContent = isLunch ? "Publicar às 10h45 para aumentar vendas no almoço." : isMusic ? "Publicar no fim da tarde para incentivar reservas." : "Publicar entre 17h30 e 18h30 para capturar o horário de pico.";
+    }
+
+    briefing.addEventListener("input", updateAiCopy);
+    updateAiCopy();
+
+    const savedProfile = getSavedProfile();
+    if (savedProfile) {
+      onboardingName.value = savedProfile.name || "";
+      onboardingCity.value = savedProfile.city || "";
+      document.querySelectorAll("input[name='businessType']").forEach((input) => { input.checked = input.value === savedProfile.type; });
+      document.querySelectorAll("input[name='businessGoal']").forEach((input) => { input.checked = input.value === savedProfile.goal; });
+      document.querySelectorAll("input[name='frequentPromo']").forEach((input) => { input.checked = input.value === savedProfile.promo; });
+      applyProfile(savedProfile);
+      setOnboarding(false);
+    }
+
+    document.querySelector("#businessNameInput").addEventListener("input", (event) => {
+      const current = getSavedProfile();
+      if (!current) return;
+      const nextProfile = { ...current, name: event.target.value.trim() || current.name };
+      saveProfile(nextProfile);
+      applyProfile(nextProfile);
+    });
+
+    publishBtn.addEventListener("click", () => {
+      publishFeedback.classList.add("active");
+      publishBtn.textContent = "Publicado";
+      window.setTimeout(() => {
+        publishFeedback.classList.remove("active");
+        publishBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12 20 4l-4 16-4-7-8-1Z"/><path d="m12 13 4-4"/></svg>Publicar';
+      }, 1800);
+    });
+
+    generateBtn.addEventListener("click", () => {
+      const steps = [
+        ["Analisando promoção", "A IA identificou potencial para aumentar o fluxo de clientes.", 18],
+        ["Gerando headline", "Promoção otimizada para gerar mais movimento no horário de pico.", 42],
+        ["Criando layout", "Preço destacado para aumentar a conversão.", 74],
+        ["Finalizando campanha", "Campanha criada para incentivar reservas e vendas.", 100]
+      ];
+      let index = 0;
+
+      generation.classList.add("active");
+      skeletons.classList.add("active");
+      mockups.style.display = "none";
+      progressBar.style.width = "0%";
+      generateBtn.disabled = true;
+
+      const runStep = () => {
+        const [label, signal, progress] = steps[index];
+        generationText.textContent = label;
+        aiSignal.textContent = signal;
+        progressBar.style.width = `${progress}%`;
+        index += 1;
+
+        if (index < steps.length) {
+          window.setTimeout(runStep, 650);
+          return;
+        }
+
+        window.setTimeout(() => {
+          skeletons.classList.remove("active");
+          mockups.style.display = "grid";
+          generateBtn.disabled = false;
+          generationText.textContent = "3 campanhas prontas para publicar";
+          aiSignal.textContent = "Campanha criada para atrair mais clientes.";
+          updateAiCopy();
+        }, 650);
+      };
+
+      runStep();
+    });
+  </script>
+</body>
+</html>
